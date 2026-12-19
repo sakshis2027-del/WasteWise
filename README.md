@@ -1,36 +1,157 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+﻿# WasteWise
 
-## Getting Started
+**A Digital Marketplace for Waste Exchange and Circular Economy**
 
-First, run the development server:
+WasteWise is a web-based marketplace that connects waste generators, recyclers, and buyers. It enables users to list waste materials, submit offers, discover recovered materials, manage transactions, and access analytics through a single platform.
+
+Developed as an MBA Digital Transformation and Emerging Technologies project at IIM Bodh Gaya.
+
+## 1. Key Features
+
+- **Multi-role marketplace:** Generator, Recycler, and Buyer roles.
+- **Material listings:** List waste and recovered materials.
+- **Offer management:** Submit, accept, and reject offers.
+- **Transaction management:** Track transactions and payment status.
+- **Business profiles:** Manage business information and capabilities.
+- **Business switching:** Access multiple business profiles.
+- **Notifications:** In-app transaction and offer notifications.
+- **Payments:** Cashfree sandbox payment integration.
+- **Analytics:** Dashboard analytics and downloadable reports.
+- **AI insights:** Gemini-powered insights.
+- **AI pricing:** Comparable-listing benchmarks with AI-generated explanations.
+- **Logistics:** Map-based route planning.
+- **Weather alerts:** Weather information and manually triggered alerts.
+- **Predictive analytics:** Basic linear-trend projections.
+- **Subscription plans:** Free, Professional, and Enterprise feature tiers.
+- **Workflow preferences:** Configure selected workflow event preferences.
+
+## 2. Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Next.js | Web application framework |
+| React | User interface |
+| TypeScript | Application development |
+| Tailwind CSS | Interface styling |
+| Supabase Auth | User authentication |
+| Supabase PostgreSQL | Database |
+| Supabase RPC | Database operations |
+| Cashfree | Sandbox payment processing |
+| Gemini API | AI insights and pricing explanations |
+| Leaflet | Interactive maps |
+| OpenStreetMap | Map data and tiles |
+| Nominatim | Geocoding |
+| OSRM | Route calculation |
+| Citykit | City autocomplete |
+| Open-Meteo | Weather forecasts |
+| Resend | Email service integration (not a complete verified notification workflow) |
+
+## 3. Project Setup
+
+### Prerequisites
+
+- Node.js
+- npm
+- Git
+- A Supabase project
+- API credentials for the integrations you intend to use
+
+### Clone the Repository
+
+```bash
+git clone https://github.com/sakshis2027-del/WasteWise.git
+cd WasteWise
+npm install
+
+### Configure Environment Variables
+
+Create a `.env.local` file in the project root.
+
+Use `.env.example` as the reference for the required environment variable names.
+
+Add your own credentials for:
+
+- Supabase URL and anonymous key
+- Supabase service role key
+- Resend API key and sender email
+- Cashfree client ID and secret
+- Gemini API key
+
+Never upload `.env.local` or actual API credentials to GitHub.
+
+### Run the Application
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+http://localhost:3000
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+For Windows PowerShell users who encounter script execution restrictions, use:
 
-## Learn More
+```powershell
+npm.cmd install
+npm.cmd run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+## 4. Database
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+WasteWise uses Supabase PostgreSQL.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The `supabase/schema.sql` file contains a schema-only export of the project's public database schema, including tables, functions, triggers, and policies.
 
-## Deploy on Vercel
+Important:
+- Configure your own Supabase project.
+- Review the SQL export before restoring it.
+- Do not blindly execute the schema against an existing database.
+- Test restoration on a separate, clean Supabase project first.
+- Configure authentication and required environment variables separately.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The marketplace includes a database function named `accept_wastewise_offer` for processing offer acceptance and creating transactions.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 5. API Integrations and Implementation Status
+
+| Integration | Purpose | Status |
+|---|---|---|
+| Supabase | Authentication and database | Implemented |
+| Cashfree | Payment checkout | Sandbox tested |
+| Gemini | AI insights and pricing explanations | Integrated |
+| OSRM | Route calculation | Integrated |
+| Leaflet / OpenStreetMap | Interactive maps | Integrated |
+| Nominatim | Geocoding | Integrated |
+| Citykit | City autocomplete | Integrated |
+| Open-Meteo | Weather forecasts | Integrated |
+| Resend | Email delivery | Partial |
+| WhatsApp API | WhatsApp notifications | Not implemented |
+
+Some advanced features are prototype-level implementations. Predictive analytics uses basic trend projections rather than a machine-learning model. Workflow automation currently stores event preferences but does not execute a complete automated notification workflow.
+
+## 6. Subscription Model
+
+WasteWise demonstrates three subscription tiers:
+
+- **Free:** Core marketplace functionality.
+- **Professional:** Additional analytics and business features.
+- **Enterprise:** Advanced features and organisation-level capabilities.
+
+Subscription activation is currently a demonstration implementation; recurring subscription billing is not integrated.
+
+## 7. Payment and Security Notes
+
+- Cashfree integration uses sandbox mode for testing.
+- No real-money settlement is represented by the sandbox implementation.
+- Environment credentials must remain private.
+- Supabase Row Level Security policies are included in the database schema export.
+- Production deployment requires independent security testing and configuration.
+
+## 8. Project Objective
+
+WasteWise aims to support a circular economy by improving the discovery, exchange, and recovery of recyclable materials through a digitally connected marketplace.
+
+The platform demonstrates how API integration, cloud databases, AI-assisted insights, digital payments, analytics, and location-based services can support digital transformation in waste management.
+
+## 9. Repository
+
+GitHub: https://github.com/sakshis2027-del/WasteWise

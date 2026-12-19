@@ -45,3 +45,4 @@ node_modules/
 .env.local
 .env.*.local
 supabase/.temp/
+!.env.example
