@@ -2,7 +2,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server";
 
-
 type Period = "30" | "90" | "180" | "365";
 
 function validPeriod(value: unknown): value is Period {
@@ -359,7 +358,7 @@ Return:
 `;
 
     const geminiResponse = await fetch(
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
       {
         method: "POST",
         headers: {

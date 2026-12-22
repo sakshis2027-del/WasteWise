@@ -27,6 +27,7 @@ export default function NewRecoveredMaterialPage() {
     try {
       const supabase = createClient();
 
+      // 1. Verify logged-in user
       const {
         data: { user },
         error: authError,
@@ -36,6 +37,7 @@ export default function NewRecoveredMaterialPage() {
         throw new Error("Please log in again.");
       }
 
+      // 2. Verify that the account has the recycler role
       const { data: profile, error: profileError } = await supabase
         .from("profiles")
         .select("role")
@@ -43,32 +45,64 @@ export default function NewRecoveredMaterialPage() {
         .single();
 
       if (profileError || profile?.role !== "recycler") {
-        throw new Error("Only recycler accounts can publish recovered materials.");
+        throw new Error(
+          "Only recycler accounts can publish recovered materials."
+        );
       }
 
-      const { data: business, error: businessError } = await supabase
-        .from("businesses")
-        .select("id")
-        .eq("owner_user_id", user.id)
-        .eq("business_type", "recycler")
-        .single();
+      // 3. Fetch the currently selected business
+      const activeBusinessResponse = await fetch(
+        "/api/business/locations/active-location",
+        { cache: "no-store" }
+      );
 
-      if (businessError || !business) {
-        throw new Error("Recycler business profile not found. Complete your business profile first.");
+      const activeBusinessResult = await activeBusinessResponse.json();
+
+      if (
+        !activeBusinessResponse.ok ||
+        !activeBusinessResult.activeBusiness
+      ) {
+        throw new Error(
+          activeBusinessResult.error ||
+            "Could not identify the active business. Please select your recycler business."
+        );
       }
 
+      const business = activeBusinessResult.activeBusiness;
+
+      // 4. Ensure the selected business is a recycler business
+      if (business.business_type !== "recycler") {
+        throw new Error(
+          "The selected business is not a recycler business. Please select a recycler business from the Active Location switcher."
+        );
+      }
+
+      // 5. Validate quantity and price
+      if (!materialName.trim()) {
+        throw new Error("Please enter the material name.");
+      }
+
+      if (!quantity || Number(quantity) <= 0) {
+        throw new Error("Quantity must be greater than zero.");
+      }
+
+      if (price && Number(price) < 0) {
+        throw new Error("Price cannot be negative.");
+      }
+
+      // 6. Publish recovered material under the active recycler business
       const { error: insertError } = await supabase
         .from("materials")
         .insert({
           business_id: business.id,
           created_by: user.id,
           listing_type: "recovered_material",
-          material_name: materialName,
+          material_name: materialName.trim(),
           polymer_type: polymerType,
           quantity_kg: Number(quantity),
           quality,
-          city,
-          state,
+          city: city.trim(),
+          state: state.trim(),
           available_from: availableFrom || null,
           indicative_price_per_kg: price ? Number(price) : null,
           status: "active",
@@ -79,13 +113,16 @@ export default function NewRecoveredMaterialPage() {
       }
 
       setMessage("Recovered material published successfully!");
+
       setTimeout(() => {
         router.push("/dashboard/recycler");
         router.refresh();
       }, 1200);
     } catch (error) {
       setMessage(
-        error instanceof Error ? error.message : "Something went wrong."
+        error instanceof Error
+          ? error.message
+          : "Something went wrong. Please try again."
       );
     } finally {
       setLoading(false);
@@ -126,9 +163,11 @@ export default function NewRecoveredMaterialPage() {
             <p className="text-sm font-semibold uppercase tracking-wider text-emerald-700">
               WasteWise Marketplace
             </p>
+
             <h1 className="mt-2 text-3xl font-bold text-slate-900">
               Publish Recovered Material
             </h1>
+
             <p className="mt-2 text-sm text-slate-500">
               List processed and recovered plastic material for manufacturers
               and buyers.

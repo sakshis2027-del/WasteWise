@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase-server";
+import { getActiveBusiness } from "@/lib/active-business";
 import AIInsightsClient from "./AIInsightsClient";
 
 function AIInsightsLoading() {
@@ -24,7 +25,6 @@ export default function AIInsightsPage() {
 }
 
 async function AIInsightsContent() {
-  // Run request-time operations inside the Suspense boundary.
   await connection();
 
   const supabase = await createClient();
@@ -58,5 +58,12 @@ async function AIInsightsContent() {
     );
   }
 
-  return <AIInsightsClient businesses={businesses || []} />;
+  const activeBusiness = await getActiveBusiness(user.id);
+
+  return (
+    <AIInsightsClient
+      businesses={businesses || []}
+      activeBusinessId={activeBusiness?.id || ""}
+    />
+  );
 }
